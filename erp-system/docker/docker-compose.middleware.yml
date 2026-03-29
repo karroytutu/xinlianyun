@@ -1,0 +1,167 @@
+version: "3.8"
+
+services:
+  # ==================== Nacos ====================
+  # Nacos 2.2.x 使用standalone模式（内嵌Derby数据库）
+  # 简化部署，满足单服务器需求
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: xly-erp-nacos
+    hostname: xly-erp-nacos
+    restart: unless-stopped
+    ports:
+      - "8848:8848"
+      - "9848:9848"  # Nacos 2.x gRPC端口
+      - "9849:9849"  # Nacos 2.x gRPC端口
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=hostname
+      - SPRING_DATASOURCE_PLATFORM=derby
+      # 开启鉴权
+      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_TOKEN_EXPIRE_SECONDS=18000
+      - NACOS_AUTH_IDENTITY_KEY=serverIdentity
+      - NACOS_AUTH_IDENTITY_VALUE=security
+      - NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789
+      # 控制台登录账号
+      - NACOS_AUTH_USERNAME=nacos
+      - NACOS_AUTH_PASSWORD=nacos
+    volumes:
+      - nacos-logs:/home/nacos/logs
+      - nacos-data:/home/nacos/data
+    networks:
+      - xinshutong_default
+      - xly-erp-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ==================== Seata ====================
+  # Seata 1.7.x 使用PostgreSQL作为存储
+  seata:
+    image: seataio/seata-server:1.7.1
+    container_name: xly-erp-seata
+    hostname: xly-erp-seata
+    restart: unless-stopped
+    ports:
+      - "8091:8091"
+      - "7091:7091"
+    environment:
+      - SEATA_PORT=8091
+      - STORE_MODE=db
+    volumes:
+      - ./seata/resources/application.yml:/seata-server/resources/application.yml
+      - seata-logs:/root/logs/seata
+    networks:
+      - xinshutong_default
+      - xly-erp-network
+    depends_on:
+      nacos:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  # ==================== RocketMQ NameServer ====================
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.2
+    container_name: xly-erp-rocketmq-namesrv
+    hostname: xly-erp-rocketmq-namesrv
+    restart: unless-stopped
+    ports:
+      - "9876:9876"
+    environment:
+      - JAVA_OPT_EXT=-server -Xms256m -Xmx256m -Xmn128m
+    volumes:
+      - rocketmq-namesrv-logs:/home/rocketmq/logs
+      - rocketmq-namesrv-store:/home/rocketmq/store
+    networks:
+      - xly-erp-network
+    command: sh mqnamesrv
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -f http://localhost:8080/ || true"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ==================== RocketMQ Broker ====================
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.2
+    container_name: xly-erp-rocketmq-broker
+    hostname: xly-erp-rocketmq-broker
+    restart: unless-stopped
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+      - "10912:10912"
+    environment:
+      - NAMESRV_ADDR=xly-erp-rocketmq-namesrv:9876
+      - JAVA_OPT_EXT=-server -Xms512m -Xmx512m -Xmn256m
+    volumes:
+      - ./rocketmq/broker/conf/broker.conf:/home/rocketmq/rocketmq-5.3.2/conf/broker.conf
+      - rocketmq-broker-logs:/home/rocketmq/rocketmq-5.3.2/logs
+      - rocketmq-broker-store:/home/rocketmq/rocketmq-5.3.2/store
+    networks:
+      - xly-erp-network
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_healthy
+    command: sh mqbroker -c /home/rocketmq/rocketmq-5.3.2/conf/broker.conf
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+volumes:
+  nacos-logs:
+    driver: local
+  nacos-data:
+    driver: local
+  seata-logs:
+    driver: local
+  rocketmq-namesrv-logs:
+    driver: local
+  rocketmq-namesrv-store:
+    driver: local
+  rocketmq-broker-logs:
+    driver: local
+  rocketmq-broker-store:
+    driver: local
+
+networks:
+  # 外部网络：连接现有的PostgreSQL和Redis
+  xinshutong_default:
+    external: true
+  # 内部网络：供微服务使用
+  xly-erp-network:
+    driver: bridge
+    name: xly-erp-network

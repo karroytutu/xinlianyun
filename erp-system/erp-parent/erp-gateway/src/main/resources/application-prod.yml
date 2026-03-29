@@ -1,0 +1,33 @@
+server:
+  port: 8001
+
+# 生产环境日志配置
+logging:
+  file:
+    path: /var/log/erp/prod
+    name: ${logging.file.path}/gateway/gateway.log
+  level:
+    root: INFO
+    com.fmc.erp.gateway: INFO
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator: INFO
+  logback:
+    rollingpolicy:
+      max-file-size: 500MB
+      max-history: 30
+      total-size-cap: 10GB
+
+# Redis配置（生产环境）
+spring:
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 16
+        max-idle: 16
+        min-idle: 4
+        max-wait: 3000ms

@@ -1,0 +1,21 @@
+server:
+  port: 8040
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/xly_erp_wms_db?currentSchema=public
+    username: xly_erp_prod
+    password: ${DB_PROD_PASSWORD}
+
+logging:
+  file:
+    path: /var/log/erp/prod
+    name: ${logging.file.path}/wms-svc/wms-svc.log
+  level:
+    root: INFO
+    com.fmc.erp: INFO
+  logback:
+    rollingpolicy:
+      max-file-size: 500MB
+      max-history: 30
+      total-size-cap: 10GB

@@ -1,0 +1,5 @@
+# 网关不需要数据库，只需要Sentinel等特有配置
+spring:
+  cloud:
+    sentinel:
+      eager: true

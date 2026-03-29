@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/xly_erp_system_db?currentSchema=dev
+    username: xly_erp_dev
+    password: ${DB_DEV_PASSWORD:dev_password_123}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

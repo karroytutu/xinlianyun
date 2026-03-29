@@ -1,0 +1,22 @@
+server:
+  port: 9070
+
+spring:
+  datasource:
+    # 报表服务使用只读用户连接多个数据库
+    url: jdbc:postgresql://localhost:5432/xly_erp_order_db?currentSchema=dev
+    username: xly_erp_dev
+    password: ${DB_DEV_PASSWORD:dev_password_123}
+
+logging:
+  file:
+    path: /var/log/erp/dev
+    name: ${logging.file.path}/report-svc/report-svc.log
+  level:
+    root: DEBUG
+    com.fmc.erp: DEBUG
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 7
+      total-size-cap: 1GB

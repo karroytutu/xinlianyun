@@ -1,0 +1,21 @@
+server:
+  port: 9050
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/xly_erp_finance_db?currentSchema=dev
+    username: xly_erp_dev
+    password: ${DB_DEV_PASSWORD:dev_password_123}
+
+logging:
+  file:
+    path: /var/log/erp/dev
+    name: ${logging.file.path}/finance-svc/finance-svc.log
+  level:
+    root: DEBUG
+    com.fmc.erp: DEBUG
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 7
+      total-size-cap: 1GB

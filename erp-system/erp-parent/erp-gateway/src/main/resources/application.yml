@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: gateway-svc
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  cloud:
+    gateway:
+      # 全局默认过滤器
+      default-filters:
+        - DedupeResponseHeader=Vary Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      # 路由规则
+      routes:
+        # 系统管理服务
+        - id: system-svc
+          uri: lb://system-svc
+          predicates:
+            - Path=/system-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 基础资料服务
+        - id: basics-svc
+          uri: lb://basics-svc
+          predicates:
+            - Path=/basics-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 客户关系服务
+        - id: crm-svc
+          uri: lb://crm-svc
+          predicates:
+            - Path=/crm-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 订单服务
+        - id: order-svc
+          uri: lb://order-svc
+          predicates:
+            - Path=/order-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 仓储物流服务
+        - id: wms-svc
+          uri: lb://wms-svc
+          predicates:
+            - Path=/wms-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 财务服务
+        - id: finance-svc
+          uri: lb://finance-svc
+          predicates:
+            - Path=/finance-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 营销服务
+        - id: marketing-svc
+          uri: lb://marketing-svc
+          predicates:
+            - Path=/marketing-svc/**
+          filters:
+            - StripPrefix=1
+        
+        # 报表服务
+        - id: report-svc
+          uri: lb://report-svc
+          predicates:
+            - Path=/report-svc/**
+          filters:
+            - StripPrefix=1
+
+# JWT配置
+erp:
+  jwt:
+    secret: ${JWT_SECRET:fmc-erp-jwt-secret-key-2024-32bytes-long}
+    expiration: 86400000  # 24小时
+
+# Sentinel配置
+spring.cloud.sentinel:
+  transport:
+    dashboard: ${SENTINEL_DASHBOARD:localhost:8858}  # Sentinel控制台（可选）
+  scg:
+    fallback:
+      mode: response
+      response-status: 429
+      response-body: '{"code":100007,"message":"请求过于频繁"}'
+
+# 日志
+logging:
+  level:
+    com.fmc.erp.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway.route.RouteDefinitionRouteLocator: INFO

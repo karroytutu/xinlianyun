@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: gateway-svc
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:dev}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        # 注册到Nacos的服务元数据
+        metadata:
+          version: 1.0.0
+          env: ${SPRING_PROFILES_ACTIVE:dev}
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        namespace: ${NACOS_NAMESPACE:dev}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        file-extension: yaml
+        # 共享配置
+        shared-configs:
+          - data-id: shared-configs.yaml
+            group: DEFAULT_GROUP
+            refresh: true

@@ -1,0 +1,4 @@
+# 报表服务不需要独立数据库，通过Feign调用其他服务获取数据
+spring:
+  flyway:
+    enabled: false

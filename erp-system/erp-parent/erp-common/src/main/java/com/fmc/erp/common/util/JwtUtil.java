@@ -110,6 +110,33 @@ public class JwtUtil {
     }
 
     /**
+     * 生成JWT Token（带额外声明和自定义过期时间）
+     *
+     * @param userId       用户ID
+     * @param username     用户名
+     * @param claims       额外声明
+     * @param expireSeconds 过期时间（秒）
+     * @return Token字符串
+     */
+    public String generateToken(Long userId, String username, Map<String, Object> claims, long expireSeconds) {
+        Date now = new Date();
+        Date expirationDate = new Date(now.getTime() + expireSeconds * 1000);
+
+        // 添加标准声明
+        claims.put("userId", userId);
+        claims.put("username", username);
+
+        return Jwts.builder()
+                .claims(claims)
+                .subject(String.valueOf(userId))
+                .issuer(issuer)
+                .issuedAt(now)
+                .expiration(expirationDate)
+                .signWith(getSigningKey(), Jwts.SIG.HS256)
+                .compact();
+    }
+
+    /**
      * 解析Token
      *
      * @param token Token字符串

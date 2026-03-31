@@ -1,0 +1,127 @@
+<view class="search-page">
+  <!-- 搜索输入框 -->
+  <view class="search-bar-wrap">
+    <van-search
+      value="{{keyword}}"
+      placeholder="搜索商品名称"
+      show-action
+      action-text="取消"
+      focus="{{autoFocus}}"
+      bind:change="handleKeywordChange"
+      bind:search="handleSearch"
+      bind:cancel="handleCancel"
+      bind:clear="handleClear"
+    />
+  </view>
+
+  <!-- 搜索前状态：历史记录 + 热门搜索 -->
+  <view class="search-guide" wx:if="{{!hasSearched}}">
+    <!-- 搜索历史 -->
+    <view class="history-section" wx:if="{{searchHistory.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">搜索历史</text>
+        <view class="clear-btn" bindtap="handleClearHistory">
+          <van-icon name="delete-o" size="32rpx" color="#999" />
+          <text class="clear-text">清空</text>
+        </view>
+      </view>
+      <view class="keyword-tags">
+        <view
+          class="keyword-tag"
+          wx:for="{{searchHistory}}"
+          wx:key="index"
+          bindtap="handleTagSearch"
+          data-keyword="{{item}}"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <text class="section-title">热门搜索</text>
+      </view>
+      <view class="keyword-tags">
+        <view
+          class="keyword-tag keyword-tag--hot"
+          wx:for="{{hotKeywords}}"
+          wx:key="index"
+          bindtap="handleTagSearch"
+          data-keyword="{{item}}"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-result" wx:if="{{hasSearched}}">
+    <!-- 结果统计 -->
+    <view class="result-summary" wx:if="{{!loading && products.length > 0}}">
+      <text class="text-secondary">共找到 {{total}} 件商品</text>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading-wrap" wx:if="{{loading && products.length === 0}}">
+      <van-loading size="24px" color="#1890ff" />
+    </view>
+
+    <!-- 空状态 -->
+    <van-empty
+      wx:elif="{{!loading && products.length === 0}}"
+      description="没有找到相关商品"
+      image="search"
+    />
+
+    <!-- 商品列表 -->
+    <view class="product-list" wx:else>
+      <view
+        class="product-item"
+        wx:for="{{products}}"
+        wx:key="productId"
+        bindtap="handleProductTap"
+        data-id="{{item.productId}}"
+      >
+        <view class="product-img-wrap">
+          <image
+            class="product-img"
+            src="{{item.mainImage}}"
+            mode="aspectFill"
+            lazy-load
+          />
+        </view>
+        <view class="product-info">
+          <text class="product-name">{{item.productName}}</text>
+          <text class="product-category text-secondary">{{item.categoryName}}</text>
+          <view class="product-footer">
+            <view class="price-tag">
+              <text class="price-unit">¥</text>
+              <text class="price-num">{{item.minPrice}}</text>
+            </view>
+            <view
+              class="add-cart-btn"
+              catchtap="handleAddCart"
+              data-item="{{item}}"
+            >
+              <van-icon name="cart-o" size="36rpx" color="#fff" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more-wrap" wx:if="{{products.length > 0}}">
+      <view class="loading-wrap" wx:if="{{loadingMore}}">
+        <van-loading size="20px" color="#1890ff" />
+        <text class="load-more-text">加载中...</text>
+      </view>
+      <text class="load-more-text text-secondary" wx:elif="{{noMore}}">— 已加载全部 —</text>
+    </view>
+  </view>
+
+  <van-toast id="van-toast" />
+</view>

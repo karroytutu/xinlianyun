@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.report.mapper.ReportDataCacheMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.report.entity.ReportDataCacheEntity">
+        <id column="id" property="id"/>
+        <result column="template_id" property="templateId"/>
+        <result column="cache_key" property="cacheKey"/>
+        <result column="cache_data" property="cacheData"/>
+        <result column="data_count" property="dataCount"/>
+        <result column="data_size_bytes" property="dataSizeBytes"/>
+        <result column="cache_time" property="cacheTime"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="is_valid" property="isValid"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <!-- 根据模板ID和缓存键查询缓存数据 -->
+    <select id="selectByTemplateAndKey" resultMap="BaseResultMap">
+        SELECT
+            id, template_id, cache_key, cache_data, data_count, data_size_bytes,
+            cache_time, expire_time, is_valid, error_message, created_at
+        FROM rpt_data_cache
+        WHERE template_id = #{templateId}
+          AND cache_key = #{cacheKey}
+          AND is_valid = 1
+          AND expire_time > CURRENT_TIMESTAMP
+    </select>
+
+    <!-- 删除过期的缓存数据 -->
+    <delete id="deleteExpiredCache">
+        DELETE FROM rpt_data_cache
+        WHERE expire_time &lt; CURRENT_TIMESTAMP
+           OR is_valid = 0
+    </delete>
+
+</mapper>

@@ -1,0 +1,126 @@
+<!--购物车页面-->
+<view class="page-container cart-page">
+  <!-- 空购物车状态 -->
+  <view class="empty-cart" wx:if="{{ cartItems.length === 0 }}">
+    <van-empty description="购物车空空如也" image="cart">
+      <view class="empty-action">
+        <van-button type="primary" size="small" bind:click="handleGoShopping">
+          去逛逛
+        </van-button>
+      </view>
+    </van-empty>
+  </view>
+
+  <!-- 购物车列表 -->
+  <block wx:else>
+    <!-- 顶部操作栏 -->
+    <view class="cart-header">
+      <view class="header-left">
+        <view class="select-all" bindtap="handleSelectAll">
+          <view class="checkbox {{ isAllSelected ? 'checked' : '' }}">
+            <van-icon wx:if="{{ isAllSelected }}" name="success" size="24rpx" color="#fff" />
+          </view>
+          <text>全选</text>
+        </view>
+      </view>
+      <view class="header-right">
+        <text class="edit-btn" bindtap="toggleEditMode">
+          {{ isEditMode ? '完成' : '编辑' }}
+        </text>
+      </view>
+    </view>
+
+    <!-- 商品列表 -->
+    <view class="cart-list">
+      <van-swipe-cell
+        wx:for="{{ cartItems }}"
+        wx:key="skuId"
+        right-width="{{ 65 }}"
+        async-close
+        bind:close="handleSwipeDelete"
+        data-sku-id="{{ item.skuId }}"
+      >
+        <view class="cart-item">
+          <!-- 选择框 -->
+          <view
+            class="item-checkbox"
+            catchtap="handleItemSelect"
+            data-sku-id="{{ item.skuId }}"
+          >
+            <view class="checkbox {{ item.selected ? 'checked' : '' }}">
+              <van-icon wx:if="{{ item.selected }}" name="success" size="24rpx" color="#fff" />
+            </view>
+          </view>
+
+          <!-- 商品信息 -->
+          <view class="item-content" bindtap="handleItemTap" data-product-id="{{ item.productId }}">
+            <image class="item-image" src="{{ item.mainImage }}" mode="aspectFill" lazy-load />
+            <view class="item-info">
+              <text class="item-name text-ellipsis">{{ item.productName }}</text>
+              <text class="item-spec">{{ item.spec }}</text>
+              <view class="item-footer">
+                <view class="price-tag">
+                  <text class="price-unit">¥</text>
+                  <text class="price-num">{{ item.salePrice }}</text>
+                </view>
+                <van-stepper
+                  value="{{ item.quantity }}"
+                  min="1"
+                  max="{{ item.stockQty }}"
+                  bind:change="handleStepperChange"
+                  data-sku-id="{{ item.skuId }}"
+                />
+              </view>
+            </view>
+          </view>
+        </view>
+        <view slot="right" class="swipe-delete">删除</view>
+      </van-swipe-cell>
+    </view>
+
+    <!-- 底部结算栏 -->
+    <view class="cart-footer safe-area-bottom">
+      <view class="footer-left">
+        <view class="select-all" bindtap="handleSelectAll">
+          <view class="checkbox {{ isAllSelected ? 'checked' : '' }}">
+            <van-icon wx:if="{{ isAllSelected }}" name="success" size="24rpx" color="#fff" />
+          </view>
+          <text>全选</text>
+        </view>
+        <view class="selected-info" wx:if="{{ !isEditMode }}">
+          <text>已选 {{ selectedCount }} 件</text>
+          <view class="total-price">
+            <text>合计：</text>
+            <view class="price-tag">
+              <text class="price-unit">¥</text>
+              <text class="price-num">{{ totalAmount.toFixed(2) }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="footer-right">
+        <van-button
+          wx:if="{{ isEditMode }}"
+          type="danger"
+          size="small"
+          disabled="{{ selectedCount === 0 }}"
+          bind:click="handleBatchDelete"
+        >
+          删除选中
+        </van-button>
+        <van-button
+          wx:else
+          type="danger"
+          size="small"
+          disabled="{{ selectedCount === 0 }}"
+          bind:click="handleSubmit"
+        >
+          去结算({{ selectedCount }})
+        </van-button>
+      </view>
+    </view>
+  </block>
+
+  <van-toast id="van-toast" />
+  <van-dialog id="van-dialog" />
+</view>

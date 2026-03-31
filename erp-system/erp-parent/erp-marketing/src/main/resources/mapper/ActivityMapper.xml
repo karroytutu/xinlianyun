@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.marketing.mapper.ActivityMapper">
+
+    <!-- 分页查询营销活动 -->
+    <select id="selectActivityPage" resultType="com.fmc.erp.marketing.entity.Activity">
+        SELECT * FROM mkt_activity
+        WHERE is_deleted = 0
+        <if test="activityNo != null and activityNo != ''">
+            AND activity_no LIKE CONCAT('%', #{activityNo}, '%')
+        </if>
+        <if test="activityName != null and activityName != ''">
+            AND activity_name LIKE CONCAT('%', #{activityName}, '%')
+        </if>
+        <if test="activityType != null and activityType != ''">
+            AND activity_type = #{activityType}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询活动详情（含关联促销、优惠券信息） -->
+    <select id="selectActivityDetailById" resultType="com.fmc.erp.marketing.vo.ActivityVO">
+        SELECT a.*,
+               (SELECT COUNT(*) FROM mkt_promotion p WHERE p.activity_id = a.id AND p.is_deleted = 0) as promotionCount,
+               (SELECT COUNT(*) FROM mkt_coupon c WHERE c.activity_id = a.id AND c.is_deleted = 0) as couponCount
+        FROM mkt_activity a
+        WHERE a.id = #{id} AND a.is_deleted = 0
+    </select>
+
+    <!-- 查询当前执行中的活动列表 -->
+    <select id="selectExecutingActivities" resultType="com.fmc.erp.marketing.entity.Activity">
+        SELECT * FROM mkt_activity
+        WHERE is_deleted = 0
+        AND status = 'EXECUTING'
+        AND start_time &lt;= NOW()
+        AND end_time &gt;= NOW()
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询需要启动的活动列表（已审批且到开始时间） -->
+    <select id="selectActivitiesToStart" resultType="com.fmc.erp.marketing.entity.Activity">
+        SELECT * FROM mkt_activity
+        WHERE is_deleted = 0
+        AND status = 'APPROVED'
+        AND start_time &lt;= NOW()
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 查询需要结束的活动列表（执行中且到结束时间） -->
+    <select id="selectActivitiesToEnd" resultType="com.fmc.erp.marketing.entity.Activity">
+        SELECT * FROM mkt_activity
+        WHERE is_deleted = 0
+        AND status = 'EXECUTING'
+        AND end_time &lt; NOW()
+        ORDER BY end_time ASC
+    </select>
+
+    <!-- 更新活动预算使用金额 -->
+    <update id="updateUsedBudget">
+        UPDATE mkt_activity 
+        SET used_budget = used_budget + #{amount},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

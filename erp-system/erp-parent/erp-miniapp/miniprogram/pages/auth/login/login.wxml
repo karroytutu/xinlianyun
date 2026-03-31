@@ -1,0 +1,47 @@
+<!-- 登录授权页 -->
+<view class="login-page">
+  <!-- Logo 和应用名称 -->
+  <view class="login-header">
+    <view class="logo-wrap">
+      <image 
+        class="logo-image" 
+        src="/assets/images/logo.svg"
+        mode="aspectFit"
+      />
+    </view>
+    <text class="app-name">{{ appName }}</text>
+    <text class="app-slogan">快消品供应链采购平台</text>
+  </view>
+
+  <!-- 登录按钮区域 -->
+  <view class="login-content">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{ loading }}"
+      loading-text="登录中..."
+      disabled="{{ loading }}"
+      bind:click="handleWxLogin"
+      custom-class="login-btn"
+    >
+      <van-icon name="wechat" size="18px" custom-style="margin-right: 8px;" />
+      微信授权登录
+    </van-button>
+
+    <view class="login-tips">
+      <text>登录即表示同意</text>
+      <text class="link" bindtap="handleViewAgreement">《用户协议》</text>
+      <text>和</text>
+      <text class="link" bindtap="handleViewPrivacy">《隐私政策》</text>
+    </view>
+  </view>
+
+  <!-- 底部装饰 -->
+  <view class="login-footer">
+    <text class="copyright">© 2026 ERP商城 版权所有</text>
+  </view>
+</view>
+
+<!-- Toast 组件 -->
+<van-toast id="van-toast" />

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.finance.mapper.PaymentMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.finance.entity.Payment">
+        <id column="id" property="id"/>
+        <result column="payment_no" property="paymentNo"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="payment_type" property="paymentType"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="account_id" property="accountId"/>
+        <result column="account_name" property="accountName"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="settled_amount" property="settledAmount"/>
+        <result column="unsettled_amount" property="unsettledAmount"/>
+        <result column="status" property="status"/>
+        <result column="payment_date" property="paymentDate"/>
+        <result column="voucher_id" property="voucherId"/>
+        <result column="voucher_no" property="voucherNo"/>
+        <result column="submitted_at" property="submittedAt"/>
+        <result column="approved_at" property="approvedAt"/>
+        <result column="approved_by" property="approvedBy"/>
+        <result column="paid_at" property="paidAt"/>
+        <result column="settled_at" property="settledAt"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, payment_no, supplier_id, supplier_name, payment_type, payment_method, account_id, account_name, total_amount, settled_amount, unsettled_amount, status, payment_date, voucher_id, voucher_no, submitted_at, approved_at, approved_by, paid_at, settled_at, remark, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 分页查询付款单 -->
+    <select id="selectPaymentPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_payment
+        WHERE is_deleted = 0
+        <if test="supplierId != null">
+            AND supplier_id = #{supplierId}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="paymentType != null">
+            AND payment_type = #{paymentType}
+        </if>
+        <if test="paymentMethod != null">
+            AND payment_method = #{paymentMethod}
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND payment_date >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND payment_date &lt;= #{endDate}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (supplier_name LIKE CONCAT('%', #{keyword}, '%') OR payment_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据付款单号查询 -->
+    <select id="selectByPaymentNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_payment
+        WHERE is_deleted = 0 AND payment_no = #{paymentNo}
+        LIMIT 1
+    </select>
+
+</mapper>

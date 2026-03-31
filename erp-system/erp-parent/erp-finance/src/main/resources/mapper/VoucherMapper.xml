@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.finance.mapper.VoucherMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.finance.entity.Voucher">
+        <id column="id" property="id"/>
+        <result column="voucher_no" property="voucherNo"/>
+        <result column="voucher_type" property="voucherType"/>
+        <result column="voucher_date" property="voucherDate"/>
+        <result column="accounting_period" property="accountingPeriod"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="source_id" property="sourceId"/>
+        <result column="source_no" property="sourceNo"/>
+        <result column="total_debit" property="totalDebit"/>
+        <result column="total_credit" property="totalCredit"/>
+        <result column="entry_count" property="entryCount"/>
+        <result column="status" property="status"/>
+        <result column="description" property="description"/>
+        <result column="approved_at" property="approvedAt"/>
+        <result column="approved_by" property="approvedBy"/>
+        <result column="posted_at" property="postedAt"/>
+        <result column="voided_at" property="voidedAt"/>
+        <result column="voided_by" property="voidedBy"/>
+        <result column="void_reason" property="voidReason"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, voucher_no, voucher_type, voucher_date, accounting_period, source_type, source_id, source_no, total_debit, total_credit, entry_count, status, description, approved_at, approved_by, posted_at, voided_at, voided_by, void_reason, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 分页查询凭证 -->
+    <select id="selectVoucherPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_voucher
+        WHERE is_deleted = 0
+        <if test="voucherType != null">
+            AND voucher_type = #{voucherType}
+        </if>
+        <if test="accountingPeriod != null and accountingPeriod != ''">
+            AND accounting_period = #{accountingPeriod}
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND voucher_date >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND voucher_date &lt;= #{endDate}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (voucher_no LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%') OR source_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY voucher_date DESC, created_at DESC
+    </select>
+
+    <!-- 根据凭证编号查询 -->
+    <select id="selectByVoucherNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_voucher
+        WHERE is_deleted = 0 AND voucher_no = #{voucherNo}
+        LIMIT 1
+    </select>
+
+    <!-- 根据来源单据查询凭证 -->
+    <select id="selectBySource" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_voucher
+        WHERE is_deleted = 0 AND source_type = #{sourceType} AND source_id = #{sourceId}
+        LIMIT 1
+    </select>
+
+</mapper>

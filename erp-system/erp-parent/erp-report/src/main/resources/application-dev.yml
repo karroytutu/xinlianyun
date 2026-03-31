@@ -3,10 +3,12 @@ server:
 
 spring:
   datasource:
-    # 报表服务使用只读用户连接多个数据库
-    url: jdbc:postgresql://localhost:5432/xly_erp_order_db?currentSchema=dev
+    # 报表服务复用 xly_erp_system_db 数据库
+    url: jdbc:postgresql://localhost:5432/xly_erp_system_db?currentSchema=dev
     username: xly_erp_dev
     password: ${DB_DEV_PASSWORD:dev_password_123}
+  flyway:
+    table: flyway_schema_history_report
 
 logging:
   file:

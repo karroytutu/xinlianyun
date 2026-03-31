@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.wms.mapper.WmsInventoryMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.wms.entity.WmsInventoryEntity">
+        <id column="id" property="id"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="warehouse_name" property="warehouseName"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="batch_no" property="batchNo"/>
+        <result column="actual_qty" property="actualQty"/>
+        <result column="reserved_qty" property="reservedQty"/>
+        <result column="frozen_qty" property="frozenQty"/>
+        <result column="available_qty" property="availableQty"/>
+        <result column="in_transit_qty" property="inTransitQty"/>
+        <result column="min_stock" property="minStock"/>
+        <result column="max_stock" property="maxStock"/>
+        <result column="cost_price" property="costPrice"/>
+        <result column="production_date" property="productionDate"/>
+        <result column="expiry_date" property="expiryDate"/>
+        <result column="location_code" property="locationCode"/>
+        <result column="last_inbound_at" property="lastInboundAt"/>
+        <result column="last_outbound_at" property="lastOutboundAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, warehouse_id, warehouse_name, sku_id, sku_code, sku_name, batch_no,
+        actual_qty, reserved_qty, frozen_qty, available_qty, in_transit_qty,
+        min_stock, max_stock, cost_price, production_date, expiry_date,
+        location_code, last_inbound_at, last_outbound_at,
+        created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 根据仓库ID、SKU ID和批次号查询库存 -->
+    <select id="selectByWarehouseSkuBatch" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM wms_inventory
+        WHERE warehouse_id = #{warehouseId}
+          AND sku_id = #{skuId}
+          AND batch_no = #{batchNo}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 查询库存预警列表 -->
+    <!-- 条件1：可用库存 < 安全库存（库存不足预警） -->
+    <!-- 条件2：实际库存 > 最大库存且最大库存 > 0（库存超上限预警） -->
+    <select id="selectAlertInventory" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM wms_inventory
+        WHERE is_deleted = 0
+          AND (
+              available_qty &lt; min_stock
+              OR (max_stock > 0 AND actual_qty > max_stock)
+          )
+        <if test="warehouseId != null">
+            AND warehouse_id = #{warehouseId}
+        </if>
+        ORDER BY warehouse_id ASC, sku_id ASC
+    </select>
+
+    <!-- 乐观锁更新库存数量 -->
+    <update id="updateInventoryQty">
+        UPDATE wms_inventory
+        SET actual_qty = #{actualQty},
+            reserved_qty = #{reservedQty},
+            frozen_qty = #{frozenQty},
+            available_qty = #{availableQty},
+            version = version + 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND version = #{version}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

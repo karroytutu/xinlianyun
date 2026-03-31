@@ -1,0 +1,188 @@
+<view class="detail-page" wx:if="{{product}}">
+  <!-- 商品图片轮播 -->
+  <view class="img-swiper-wrap">
+    <swiper
+      class="img-swiper"
+      circular
+      indicator-dots
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#ffffff"
+      current="{{currentImageIndex}}"
+      bindchange="handleImageChange"
+    >
+      <swiper-item wx:for="{{displayImages}}" wx:key="index">
+        <image
+          class="swiper-img"
+          src="{{item}}"
+          mode="aspectFill"
+          lazy-load
+        />
+      </swiper-item>
+    </swiper>
+    <view class="img-counter">{{currentImageIndex + 1}}/{{displayImages.length}}</view>
+  </view>
+
+  <!-- 商品基本信息 -->
+  <view class="product-info-card">
+    <!-- 价格 -->
+    <view class="price-row">
+      <view class="price-main">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{selectedSku ? selectedSku.salePrice : product.minPrice}}</text>
+        <text class="price-range" wx:if="{{!selectedSku && product.minPrice !== product.maxPrice}}">
+          - ¥{{product.maxPrice}}
+        </text>
+      </view>
+      <view class="cart-badge-wrap" bindtap="handleGoCart">
+        <van-icon name="cart-o" size="48rpx" color="#333" />
+        <view class="cart-badge" wx:if="{{cartCount > 0}}">
+          <text>{{cartCount > 99 ? '99+' : cartCount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品名称 -->
+    <text class="product-name">{{product.productName}}</text>
+    <text class="product-code text-secondary">编码: {{product.productCode}}</text>
+
+    <!-- 品牌/分类标签 -->
+    <view class="tag-row">
+      <van-tag type="primary" plain wx:if="{{product.brandName}}">{{product.brandName}}</van-tag>
+      <van-tag type="default" plain>{{product.categoryName}}</van-tag>
+    </view>
+  </view>
+
+  <!-- SKU 选择入口 -->
+  <view class="sku-entry-card" bindtap="handleOpenSkuPanel">
+    <view class="sku-entry-left">
+      <text class="sku-entry-label">规格</text>
+      <text class="sku-entry-value" wx:if="{{selectedSku}}">
+        {{selectedSku.skuName}} · {{selectedSku.spec}}
+      </text>
+      <text class="sku-entry-value text-secondary" wx:else>请选择规格</text>
+    </view>
+    <van-icon name="arrow" color="#999" size="28rpx" />
+  </view>
+
+  <!-- 商品描述 -->
+  <view class="desc-card" wx:if="{{product.description}}">
+    <view class="desc-title">商品详情</view>
+    <text class="desc-content">{{product.description}}</text>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar safe-area-bottom">
+    <view class="bottom-bar-inner">
+      <view class="bottom-btn-group">
+        <van-button
+          class="btn-cart"
+          type="warning"
+          round
+          bindtap="handleAddCart"
+          loading="{{addingCart}}"
+        >加入购物车</van-button>
+        <van-button
+          class="btn-buy"
+          type="primary"
+          round
+          bindtap="handleBuyNow"
+        >立即购买</van-button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载中 -->
+<view class="loading-wrap" wx:elif="{{loading}}">
+  <van-loading size="32px" color="#1890ff" />
+</view>
+
+<!-- SKU 选择面板 -->
+<van-popup
+  show="{{skuPanelVisible}}"
+  round
+  position="bottom"
+  bind:close="handleCloseSkuPanel"
+  safe-area-inset-bottom
+>
+  <view class="sku-panel" wx:if="{{product}}">
+    <view class="sku-panel-header">
+      <image
+        class="sku-panel-img"
+        src="{{selectedSku ? (selectedSku.mainImage || product.mainImage) : product.mainImage}}"
+        mode="aspectFill"
+      />
+      <view class="sku-panel-info">
+        <text class="sku-panel-price">
+          ¥{{selectedSku ? selectedSku.salePrice : product.minPrice}}
+        </text>
+        <text class="sku-panel-sku-name" wx:if="{{selectedSku}}">
+          已选: {{selectedSku.skuName}}
+        </text>
+        <text class="sku-panel-stock text-secondary" wx:if="{{selectedSku}}">
+          库存: {{selectedSku.stockQty}} {{selectedSku.unit}}
+        </text>
+      </view>
+      <view class="sku-panel-close" bindtap="handleCloseSkuPanel">
+        <van-icon name="cross" size="36rpx" color="#999" />
+      </view>
+    </view>
+
+    <!-- SKU 列表 -->
+    <view class="sku-panel-body">
+      <view class="sku-group">
+        <text class="sku-group-label">规格选择</text>
+        <view class="sku-option-list">
+          <view
+            class="sku-option {{selectedSku && selectedSku.skuId === item.skuId ? 'sku-option--active' : ''}} {{item.stockQty <= 0 ? 'sku-option--disabled' : ''}}"
+            wx:for="{{product.skuList}}"
+            wx:key="skuId"
+            bindtap="handleSelectSku"
+            data-sku="{{item}}"
+          >
+            <text class="sku-option-text">{{item.spec || item.skuName}}</text>
+            <text class="sku-option-price">¥{{item.salePrice}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 数量选择 -->
+      <view class="quantity-row">
+        <text class="quantity-label">数量</text>
+        <van-stepper
+          value="{{quantity}}"
+          min="1"
+          max="{{selectedSku ? selectedSku.stockQty : 9999}}"
+          bind:change="handleQuantityChange"
+        />
+        <text class="stock-tip text-secondary" wx:if="{{selectedSku}}">
+          库存 {{selectedSku.stockQty}} {{selectedSku.unit}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 面板底部按钮 -->
+    <view class="sku-panel-footer">
+      <van-button
+        type="warning"
+        block
+        round
+        bindtap="handleConfirmAddCart"
+        disabled="{{!selectedSku}}"
+      >加入购物车</van-button>
+      <van-button
+        type="primary"
+        block
+        round
+        bindtap="handleConfirmBuyNow"
+        disabled="{{!selectedSku}}"
+        class="mt-sm"
+      >立即购买</van-button>
+    </view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />

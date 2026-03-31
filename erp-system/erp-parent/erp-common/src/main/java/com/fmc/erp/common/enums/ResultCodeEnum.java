@@ -152,6 +152,37 @@ public enum ResultCodeEnum {
      */
     ACTIVITY_ALREADY_ENDED(600202, "活动已结束"),
 
+    // ==================== C端通用错误码 (11xxxx) ====================
+    /**
+     * 微信登录失败
+     */
+    WX_LOGIN_FAILED(110001, "微信登录失败"),
+
+    /**
+     * C端Token无效或已过期
+     */
+    APP_TOKEN_INVALID(110002, "Token无效或已过期"),
+
+    /**
+     * C端Token刷新失败
+     */
+    APP_TOKEN_REFRESH_FAILED(110003, "Token刷新失败"),
+
+    /**
+     * 用户未授权手机号
+     */
+    USER_PHONE_NOT_AUTHORIZED(110004, "用户未授权手机号"),
+
+    /**
+     * 客户账号已停用
+     */
+    CUSTOMER_ACCOUNT_DISABLED(110005, "客户账号已停用"),
+
+    /**
+     * C端客户不存在
+     */
+    CUSTOMER_NOT_FOUND(113001, "客户信息不存在"),
+
     // ==================== 系统服务错误码 (90xxxx) ====================
     /**
      * 登录令牌无效
@@ -176,7 +207,42 @@ public enum ResultCodeEnum {
     /**
      * 用户不存在
      */
-    USER_NOT_FOUND(900105, "用户不存在");
+    USER_NOT_FOUND(900105, "用户不存在"),
+
+    /**
+     * 用户名已存在
+     */
+    USERNAME_EXISTS(900106, "用户名已存在"),
+
+    /**
+     * 角色编码已存在
+     */
+    ROLE_CODE_EXISTS(900107, "角色编码已存在"),
+
+    /**
+     * 角色不存在
+     */
+    ROLE_NOT_FOUND(900108, "角色不存在"),
+
+    /**
+     * 权限编码已存在
+     */
+    PERMISSION_CODE_EXISTS(900109, "权限编码已存在"),
+
+    /**
+     * 菜单编码已存在
+     */
+    MENU_CODE_EXISTS(900110, "菜单编码已存在"),
+
+    /**
+     * 原密码错误
+     */
+    OLD_PASSWORD_ERROR(900111, "原密码错误"),
+
+    /**
+     * 新密码不能与原密码相同
+     */
+    NEW_PASSWORD_SAME(900112, "新密码不能与原密码相同");
 
     /**
      * 错误码

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.report.mapper.ReportTaskMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.report.entity.ReportTaskEntity">
+        <id column="id" property="id"/>
+        <result column="task_name" property="taskName"/>
+        <result column="template_id" property="templateId"/>
+        <result column="task_type" property="taskType"/>
+        <result column="schedule_cron" property="scheduleCron"/>
+        <result column="last_execute_time" property="lastExecuteTime"/>
+        <result column="next_execute_time" property="nextExecuteTime"/>
+        <result column="execute_status" property="executeStatus"/>
+        <result column="last_execute_duration" property="lastExecuteDuration"/>
+        <result column="execute_count" property="executeCount"/>
+        <result column="success_count" property="successCount"/>
+        <result column="fail_count" property="failCount"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="is_active" property="isActive"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 查询待执行的任务 -->
+    <select id="selectPendingTasks" resultMap="BaseResultMap">
+        SELECT
+            id, task_name, template_id, task_type, schedule_cron,
+            last_execute_time, next_execute_time, execute_status,
+            last_execute_duration, execute_count, success_count, fail_count,
+            error_message, is_active,
+            created_at, created_by, updated_at, updated_by, is_deleted, version
+        FROM rpt_report_task
+        WHERE is_active = 1
+          AND is_deleted = 0
+          AND next_execute_time &lt;= #{now}
+          AND execute_status IN ('PENDING', 'SUCCESS', 'FAILED')
+        ORDER BY next_execute_time ASC
+    </select>
+
+</mapper>

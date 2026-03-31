@@ -1,0 +1,152 @@
+/* 个人中心页样式 */
+.user-page {
+  min-height: 100vh;
+  background-color: var(--color-bg-page);
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+/* 用户信息区域 */
+.user-header {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  padding: 48rpx 32rpx;
+  padding-top: 80rpx;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.user-detail {
+  flex: 1;
+  margin-left: 24rpx;
+  color: #ffffff;
+}
+
+.user-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.user-code {
+  font-size: 24rpx;
+  opacity: 0.8;
+  margin-bottom: 4rpx;
+}
+
+.user-credit {
+  font-size: 24rpx;
+  opacity: 0.9;
+  color: #ffd700;
+}
+
+/* 订单区域 */
+.order-section {
+  background-color: #ffffff;
+  margin: 24rpx 24rpx 0;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid var(--color-border-light);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.section-more {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.arrow-icon {
+  margin-left: 4rpx;
+}
+
+.order-grid {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 24rpx;
+}
+
+.order-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.order-icon {
+  position: relative;
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  padding: 0 8rpx;
+  background-color: var(--color-danger);
+  color: #ffffff;
+  font-size: 20rpx;
+  border-radius: 16rpx;
+  text-align: center;
+}
+
+.order-text {
+  font-size: 24rpx;
+  color: var(--color-text-regular);
+  margin-top: 8rpx;
+}
+
+/* 功能列表 */
+.function-section {
+  margin: 24rpx 24rpx 0;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 退出登录 */
+.logout-section {
+  margin: 48rpx 24rpx 0;
+}
+
+/* 版本信息 */
+.version-info {
+  text-align: center;
+  padding: 48rpx 0;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}

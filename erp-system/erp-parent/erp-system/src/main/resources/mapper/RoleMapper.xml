@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.system.mapper.RoleMapper">
+
+    <!-- 角色ResultMap -->
+    <resultMap id="RoleResultMap" type="com.fmc.erp.system.entity.RoleEntity">
+        <id column="id" property="id"/>
+        <result column="role_code" property="roleCode"/>
+        <result column="role_name" property="roleName"/>
+        <result column="data_scope" property="dataScope"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 查询角色的权限ID列表 -->
+    <select id="selectPermissionIdsByRoleId" resultType="java.lang.Long">
+        SELECT rp.permission_id
+        FROM sys_role_permission rp
+        INNER JOIN sys_permission p ON rp.permission_id = p.id
+            AND p.is_deleted = 0
+            AND p.status = 1
+        WHERE rp.role_id = #{roleId}
+        ORDER BY p.sort_order ASC
+    </select>
+
+</mapper>

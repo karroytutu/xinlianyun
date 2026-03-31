@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.finance.mapper.SettlementLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.finance.entity.SettlementLog">
+        <id column="id" property="id"/>
+        <result column="settlement_no" property="settlementNo"/>
+        <result column="settlement_type" property="settlementType"/>
+        <result column="receivable_id" property="receivableId"/>
+        <result column="payable_id" property="payableId"/>
+        <result column="receipt_id" property="receiptId"/>
+        <result column="payment_id" property="paymentId"/>
+        <result column="settlement_amount" property="settlementAmount"/>
+        <result column="before_amount" property="beforeAmount"/>
+        <result column="after_amount" property="afterAmount"/>
+        <result column="settlement_date" property="settlementDate"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, settlement_no, settlement_type, receivable_id, payable_id, receipt_id, payment_id, settlement_amount, before_amount, after_amount, settlement_date, remark, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 分页查询核销日志 -->
+    <select id="selectSettlementLogPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_settlement_log
+        WHERE is_deleted = 0
+        <if test="settlementType != null">
+            AND settlement_type = #{settlementType}
+        </if>
+        <if test="customerId != null">
+            AND EXISTS (
+                SELECT 1 FROM fin_receivable r
+                WHERE r.id = fin_settlement_log.receivable_id AND r.customer_id = #{customerId}
+            )
+        </if>
+        <if test="supplierId != null">
+            AND EXISTS (
+                SELECT 1 FROM fin_payable p
+                WHERE p.id = fin_settlement_log.payable_id AND p.supplier_id = #{supplierId}
+            )
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND settlement_date >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND settlement_date &lt;= #{endDate}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据应收ID查询核销日志 -->
+    <select id="selectByReceivableId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_settlement_log
+        WHERE is_deleted = 0 AND receivable_id = #{receivableId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据应付ID查询核销日志 -->
+    <select id="selectByPayableId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_settlement_log
+        WHERE is_deleted = 0 AND payable_id = #{payableId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据收款单ID查询核销日志 -->
+    <select id="selectByReceiptId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_settlement_log
+        WHERE is_deleted = 0 AND receipt_id = #{receiptId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据付款单ID查询核销日志 -->
+    <select id="selectByPaymentId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_settlement_log
+        WHERE is_deleted = 0 AND payment_id = #{paymentId}
+        ORDER BY created_at DESC
+    </select>
+
+</mapper>

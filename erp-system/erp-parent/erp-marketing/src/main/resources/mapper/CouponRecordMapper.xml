@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.marketing.mapper.CouponRecordMapper">
+
+    <!-- 分页查询优惠券发放记录 -->
+    <select id="selectCouponRecordPage" resultType="com.fmc.erp.marketing.entity.CouponRecord">
+        SELECT * FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        <if test="couponId != null">
+            AND coupon_id = #{couponId}
+        </if>
+        <if test="customerId != null">
+            AND customer_id = #{customerId}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            AND order_no = #{orderNo}
+        </if>
+        <if test="issuedAtBegin != null">
+            AND issued_at &gt;= #{issuedAtBegin}
+        </if>
+        <if test="issuedAtEnd != null">
+            AND issued_at &lt;= #{issuedAtEnd}
+        </if>
+        ORDER BY issued_at DESC
+    </select>
+
+    <!-- 查询客户的优惠券列表 -->
+    <select id="selectByCustomerId" resultType="com.fmc.erp.marketing.entity.CouponRecord">
+        SELECT * FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        AND customer_id = #{customerId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY issued_at DESC
+    </select>
+
+    <!-- 批量插入优惠券记录 -->
+    <insert id="batchInsert">
+        INSERT INTO mkt_coupon_record (
+            id, coupon_no, coupon_id, customer_id, customer_name, status,
+            discount_value, min_order_amount, max_discount_amount,
+            valid_start_time, valid_end_time, issued_at, issued_by, issue_type,
+            activity_id, created_at, updated_at, is_deleted, version
+        ) VALUES
+        <foreach collection="records" item="record" separator=",">
+            (
+                #{record.id}, #{record.couponNo}, #{record.couponId}, #{record.customerId}, 
+                #{record.customerName}, #{record.status},
+                #{record.discountValue}, #{record.minOrderAmount}, #{record.maxDiscountAmount},
+                #{record.validStartTime}, #{record.validEndTime}, #{record.issuedAt}, 
+                #{record.issuedBy}, #{record.issueType}, #{record.activityId},
+                #{record.createdAt}, #{record.updatedAt}, #{record.isDeleted}, #{record.version}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 查询优惠券记录详情 -->
+    <select id="selectCouponRecordDetailById" resultType="com.fmc.erp.marketing.vo.CouponRecordVO">
+        SELECT cr.*, c.coupon_name as couponName, c.coupon_type as couponType
+        FROM mkt_coupon_record cr
+        LEFT JOIN mkt_coupon c ON cr.coupon_id = c.id AND c.is_deleted = 0
+        WHERE cr.id = #{id} AND cr.is_deleted = 0
+    </select>
+
+    <!-- 查询客户可用的优惠券列表 -->
+    <select id="selectAvailableCouponsByCustomerId" resultType="com.fmc.erp.marketing.entity.CouponRecord">
+        SELECT * FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        AND customer_id = #{customerId}
+        AND status = 'ISSUED'
+        AND valid_end_time &gt;= NOW()
+        ORDER BY valid_end_time ASC
+    </select>
+
+    <!-- 查询客户已领取的优惠券数量 -->
+    <select id="countByCouponIdAndCustomerId" resultType="int">
+        SELECT COUNT(*) FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        AND coupon_id = #{couponId}
+        AND customer_id = #{customerId}
+    </select>
+
+    <!-- 根据优惠券编号查询 -->
+    <select id="selectByCouponNo" resultType="com.fmc.erp.marketing.entity.CouponRecord">
+        SELECT * FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        AND coupon_no = #{couponNo}
+    </select>
+
+    <!-- 批量更新过期状态 -->
+    <update id="batchUpdateExpiredStatus">
+        UPDATE mkt_coupon_record 
+        SET status = 'EXPIRED',
+            updated_at = NOW()
+        WHERE is_deleted = 0
+        AND status = 'ISSUED'
+        AND valid_end_time &lt; NOW()
+    </update>
+
+    <!-- 核销优惠券 -->
+    <update id="useCoupon">
+        UPDATE mkt_coupon_record 
+        SET status = 'USED',
+            order_no = #{orderNo},
+            order_amount = #{orderAmount},
+            discount_amount = #{discountAmount},
+            used_at = NOW(),
+            used_by = #{usedBy},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 回滚优惠券核销 -->
+    <update id="rollbackCoupon">
+        UPDATE mkt_coupon_record 
+        SET status = 'ISSUED',
+            order_no = NULL,
+            order_amount = NULL,
+            discount_amount = NULL,
+            used_at = NULL,
+            used_by = NULL,
+            updated_at = NOW()
+        WHERE coupon_no = #{couponNo}
+        AND order_no = #{orderNo}
+        AND is_deleted = 0
+    </update>
+
+    <!-- 分页查询客户的优惠券列表（C端用） -->
+    <select id="selectMyCouponsByCustomerId" resultType="com.fmc.erp.marketing.entity.CouponRecord">
+        SELECT * FROM mkt_coupon_record
+        WHERE is_deleted = 0
+        AND customer_id = #{customerId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY issued_at DESC
+    </select>
+
+</mapper>

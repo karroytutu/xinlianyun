@@ -1,0 +1,127 @@
+<!-- 个人中心页 -->
+<view class="user-page">
+  <!-- 用户信息区域 -->
+  <view class="user-header">
+    <view class="user-info" bindtap="{{ isLoggedIn ? '' : 'handleLogin' }}">
+      <!-- 头像 -->
+      <view class="avatar-wrap">
+        <image 
+          class="avatar" 
+          src="{{ customerInfo.avatar || '/assets/images/default-avatar.svg' }}"
+          mode="aspectFill"
+        />
+      </view>
+      <!-- 用户名和客户编码 -->
+      <view class="user-detail">
+        <view class="user-name">
+          {{ isLoggedIn ? customerInfo.customerName : '点击登录' }}
+        </view>
+        <view class="user-code" wx:if="{{ isLoggedIn && customerInfo.customerCode }}">
+          客户编码：{{ customerInfo.customerCode }}
+        </view>
+        <view class="user-credit" wx:if="{{ isLoggedIn && customerInfo.availableCredit !== undefined }}">
+          可用额度：¥{{ customerInfo.availableCredit }}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单区域 -->
+  <view class="order-section">
+    <view class="section-header">
+      <text class="section-title">我的订单</text>
+      <view class="section-more" bindtap="handleOrderList" data-status="">
+        全部订单
+        <van-icon name="arrow" custom-class="arrow-icon" />
+      </view>
+    </view>
+    <view class="order-grid">
+      <view class="order-item" bindtap="handleOrderList" data-status="1">
+        <view class="order-icon">
+          <van-icon name="clock" size="24px" color="#666" />
+          <view class="order-badge" wx:if="{{ orderCount.pendingCount > 0 }}">
+            {{ orderCount.pendingCount > 99 ? '99+' : orderCount.pendingCount }}
+          </view>
+        </view>
+        <text class="order-text">待确认</text>
+      </view>
+      <view class="order-item" bindtap="handleOrderList" data-status="3">
+        <view class="order-icon">
+          <van-icon name="logistics" size="24px" color="#666" />
+          <view class="order-badge" wx:if="{{ orderCount.confirmedCount > 0 }}">
+            {{ orderCount.confirmedCount > 99 ? '99+' : orderCount.confirmedCount }}
+          </view>
+        </view>
+        <text class="order-text">待配送</text>
+      </view>
+      <view class="order-item" bindtap="handleOrderList" data-status="4">
+        <view class="order-icon">
+          <van-icon name="free-postage" size="24px" color="#666" />
+          <view class="order-badge" wx:if="{{ orderCount.deliveringCount > 0 }}">
+            {{ orderCount.deliveringCount > 99 ? '99+' : orderCount.deliveringCount }}
+          </view>
+        </view>
+        <text class="order-text">配送中</text>
+      </view>
+      <view class="order-item" bindtap="handleOrderList" data-status="5">
+        <view class="order-icon">
+          <van-icon name="passed" size="24px" color="#666" />
+          <view class="order-badge" wx:if="{{ orderCount.completedCount > 0 }}">
+            {{ orderCount.completedCount > 99 ? '99+' : orderCount.completedCount }}
+          </view>
+        </view>
+        <text class="order-text">已完成</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="function-section">
+    <van-cell-group>
+      <van-cell 
+        title="收货地址" 
+        icon="location-o" 
+        is-link 
+        bind:click="handleAddressList"
+      />
+      <van-cell 
+        title="我的优惠券" 
+        icon="coupon-o" 
+        is-link 
+        bind:click="handleMyCoupon"
+      />
+      <van-cell 
+        title="联系客服" 
+        icon="service-o" 
+        is-link 
+        bind:click="handleContactService"
+      />
+      <van-cell 
+        title="关于我们" 
+        icon="info-o" 
+        is-link 
+        bind:click="handleAboutUs"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-section" wx:if="{{ isLoggedIn }}">
+    <van-button 
+      type="default" 
+      block 
+      round
+      bind:click="handleLogout"
+    >
+      退出登录
+    </van-button>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text>ERP商城 v1.0.0</text>
+  </view>
+</view>
+
+<!-- Toast 组件 -->
+<van-toast id="van-toast" />

@@ -1,0 +1,101 @@
+<!-- 收货地址编辑页 -->
+<view class="edit-page">
+  <!-- 表单区域 -->
+  <van-cell-group>
+    <!-- 联系人姓名 -->
+    <van-field
+      value="{{ formData.contactName }}"
+      label="联系人"
+      placeholder="请输入联系人姓名"
+      required
+      border="{{ true }}"
+      bind:change="onNameChange"
+      error-message="{{ errors.contactName }}"
+    />
+
+    <!-- 联系电话 -->
+    <van-field
+      value="{{ formData.contactPhone }}"
+      type="tel"
+      label="联系电话"
+      placeholder="请输入手机号"
+      required
+      border="{{ true }}"
+      bind:change="onPhoneChange"
+      error-message="{{ errors.contactPhone }}"
+    />
+
+    <!-- 所在地区 -->
+    <van-cell
+      title="所在地区"
+      required
+      is-link
+      border="{{ true }}"
+      bind:click="chooseWechatAddress"
+    >
+      <view slot="value" class="area-value {{ areaText ? '' : 'placeholder' }}">
+        {{ areaText || '请选择省市区' }}
+      </view>
+    </van-cell>
+    <view class="error-tip" wx:if="{{ errors.area }}">{{ errors.area }}</view>
+
+    <!-- 详细地址 -->
+    <van-field
+      value="{{ formData.detailAddress }}"
+      label="详细地址"
+      placeholder="请输入详细地址（如道路、门牌号等）"
+      required
+      type="textarea"
+      autosize
+      border="{{ false }}"
+      bind:change="onDetailChange"
+      error-message="{{ errors.detailAddress }}"
+    />
+  </van-cell-group>
+
+  <!-- 设为默认 -->
+  <view class="default-section">
+    <van-cell-group>
+      <van-cell title="设为默认地址" center border="{{ false }}">
+        <van-switch 
+          size="20px"
+          checked="{{ formData.isDefault }}"
+          bind:change="onDefaultChange"
+        />
+      </van-cell>
+    </van-cell-group>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="shortcut-section">
+    <view class="shortcut-tip">如需快速填写，可直接从微信导入地址</view>
+    <van-button 
+      type="default" 
+      block 
+      round
+      bind:click="chooseWechatAddress"
+      custom-class="wechat-btn"
+    >
+      <van-icon name="wechat" size="18px" color="#07c160" />
+      从微信导入地址
+    </van-button>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section safe-area-bottom">
+    <van-button 
+      type="primary" 
+      block 
+      round
+      loading="{{ submitting }}"
+      loading-text="保存中..."
+      disabled="{{ submitting }}"
+      bind:click="handleSubmit"
+    >
+      保存地址
+    </van-button>
+  </view>
+</view>
+
+<!-- Toast 组件 -->
+<van-toast id="van-toast" />

@@ -56,6 +56,11 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     private static final int AUTH_FAILED_CODE = 100003;
     private static final String AUTH_FAILED_MESSAGE = "认证失败";
 
+    /**
+     * C端路径前缀，由 AppAuthGlobalFilter 处理
+     */
+    private static final String APP_PATH_PREFIX = "/app/";
+
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
@@ -63,6 +68,12 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         String method = request.getMethod().name();
 
         log.debug("鉴权过滤器处理请求: {} {}", method, path);
+
+        // 跳过C端请求，由 AppAuthGlobalFilter 处理
+        if (path.startsWith(APP_PATH_PREFIX)) {
+            log.debug("C端请求，跳过B端鉴权: {}", path);
+            return chain.filter(exchange);
+        }
 
         // 检查是否在白名单中
         if (isWhiteList(path)) {

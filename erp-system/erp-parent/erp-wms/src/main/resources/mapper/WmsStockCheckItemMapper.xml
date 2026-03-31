@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.wms.mapper.WmsStockCheckItemMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.wms.entity.WmsStockCheckItemEntity">
+        <id column="id" property="id"/>
+        <result column="check_id" property="checkId"/>
+        <result column="check_no" property="checkNo"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="batch_no" property="batchNo"/>
+        <result column="book_qty" property="bookQty"/>
+        <result column="actual_qty" property="actualQty"/>
+        <result column="diff_qty" property="diffQty"/>
+        <result column="diff_type" property="diffType"/>
+        <result column="location_code" property="locationCode"/>
+        <result column="is_checked" property="isChecked"/>
+        <result column="checked_at" property="checkedAt"/>
+        <result column="checked_by" property="checkedBy"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, check_id, check_no, sku_id, sku_code, sku_name, batch_no,
+        book_qty, actual_qty, diff_qty, diff_type, location_code,
+        is_checked, checked_at, checked_by, remark,
+        created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 根据盘点单ID查询明细列表 -->
+    <select id="selectByCheckId" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM wms_stock_check_item
+        WHERE check_id = #{checkId}
+          AND is_deleted = 0
+        ORDER BY id ASC
+    </select>
+
+    <!-- 统计未盘点明细数量 -->
+    <select id="countUncheckedItems" resultType="int">
+        SELECT COUNT(*)
+        FROM wms_stock_check_item
+        WHERE check_id = #{checkId}
+          AND is_deleted = 0
+          AND is_checked = 0
+    </select>
+
+</mapper>

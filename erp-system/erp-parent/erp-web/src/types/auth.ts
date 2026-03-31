@@ -2,6 +2,18 @@
  * 认证相关类型定义
  */
 
+// 菜单树节点
+export interface MenuTreeNode {
+  id: string;
+  menuName: string;
+  menuCode: string;
+  menuType: 'DIRECTORY' | 'MENU' | 'BUTTON';
+  path?: string;
+  icon?: string;
+  sortOrder: number;
+  children?: MenuTreeNode[];
+}
+
 // 用户信息
 export interface UserInfo {
   id: string;
@@ -33,4 +45,5 @@ export interface AuthState {
   userInfo: UserInfo | null;
   isAuthenticated: boolean;
   loading: boolean;
+  menus: MenuTreeNode[];
 }

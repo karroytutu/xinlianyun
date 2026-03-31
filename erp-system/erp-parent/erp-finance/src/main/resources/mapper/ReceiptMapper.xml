@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.finance.mapper.ReceiptMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.finance.entity.Receipt">
+        <id column="id" property="id"/>
+        <result column="receipt_no" property="receiptNo"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="receipt_type" property="receiptType"/>
+        <result column="receipt_method" property="receiptMethod"/>
+        <result column="account_id" property="accountId"/>
+        <result column="account_name" property="accountName"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="settled_amount" property="settledAmount"/>
+        <result column="unsettled_amount" property="unsettledAmount"/>
+        <result column="status" property="status"/>
+        <result column="receipt_date" property="receiptDate"/>
+        <result column="voucher_id" property="voucherId"/>
+        <result column="voucher_no" property="voucherNo"/>
+        <result column="approved_at" property="approvedAt"/>
+        <result column="approved_by" property="approvedBy"/>
+        <result column="settled_at" property="settledAt"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, receipt_no, customer_id, customer_name, receipt_type, receipt_method, account_id, account_name, total_amount, settled_amount, unsettled_amount, status, receipt_date, voucher_id, voucher_no, approved_at, approved_by, settled_at, remark, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 分页查询收款单 -->
+    <select id="selectReceiptPage" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_receipt
+        WHERE is_deleted = 0
+        <if test="customerId != null">
+            AND customer_id = #{customerId}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="receiptType != null">
+            AND receipt_type = #{receiptType}
+        </if>
+        <if test="receiptMethod != null">
+            AND receipt_method = #{receiptMethod}
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND receipt_date >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND receipt_date &lt;= #{endDate}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (customer_name LIKE CONCAT('%', #{keyword}, '%') OR receipt_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 根据收款单号查询 -->
+    <select id="selectByReceiptNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_receipt
+        WHERE is_deleted = 0 AND receipt_no = #{receiptNo}
+        LIMIT 1
+    </select>
+
+</mapper>

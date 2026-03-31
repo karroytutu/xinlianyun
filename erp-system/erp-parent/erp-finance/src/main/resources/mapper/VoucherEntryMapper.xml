@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.finance.mapper.VoucherEntryMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.finance.entity.VoucherEntry">
+        <id column="id" property="id"/>
+        <result column="voucher_id" property="voucherId"/>
+        <result column="voucher_no" property="voucherNo"/>
+        <result column="entry_no" property="entryNo"/>
+        <result column="account_code" property="accountCode"/>
+        <result column="account_name" property="accountName"/>
+        <result column="debit_amount" property="debitAmount"/>
+        <result column="credit_amount" property="creditAmount"/>
+        <result column="currency" property="currency"/>
+        <result column="exchange_rate" property="exchangeRate"/>
+        <result column="original_amount" property="originalAmount"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="description" property="description"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, voucher_id, voucher_no, entry_no, account_code, account_name, debit_amount, credit_amount, currency, exchange_rate, original_amount, customer_id, supplier_id, description, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 根据凭证ID查询分录列表 -->
+    <select id="selectByVoucherId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM fin_voucher_entry
+        WHERE is_deleted = 0 AND voucher_id = #{voucherId}
+        ORDER BY entry_no ASC
+    </select>
+
+    <!-- 根据凭证ID删除分录 -->
+    <delete id="deleteByVoucherId">
+        DELETE FROM fin_voucher_entry WHERE voucher_id = #{voucherId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.marketing.mapper.CouponMapper">
+
+    <!-- 分页查询优惠券模板 -->
+    <select id="selectCouponPage" resultType="com.fmc.erp.marketing.entity.Coupon">
+        SELECT * FROM mkt_coupon
+        WHERE is_deleted = 0
+        <if test="couponNo != null and couponNo != ''">
+            AND coupon_no LIKE CONCAT('%', #{couponNo}, '%')
+        </if>
+        <if test="couponName != null and couponName != ''">
+            AND coupon_name LIKE CONCAT('%', #{couponName}, '%')
+        </if>
+        <if test="couponType != null and couponType != ''">
+            AND coupon_type = #{couponType}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="activityId != null">
+            AND activity_id = #{activityId}
+        </if>
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 增加已发放数量 -->
+    <update id="increaseIssuedQuantity">
+        UPDATE mkt_coupon 
+        SET issued_quantity = issued_quantity + #{quantity},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 增加已使用数量 -->
+    <update id="increaseUsedQuantity">
+        UPDATE mkt_coupon 
+        SET used_quantity = used_quantity + 1,
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 查询优惠券详情（含活动名称等关联信息） -->
+    <select id="selectCouponDetailById" resultType="com.fmc.erp.marketing.vo.CouponVO">
+        SELECT c.*, a.activity_name as activityName
+        FROM mkt_coupon c
+        LEFT JOIN mkt_activity a ON c.activity_id = a.id AND a.is_deleted = 0
+        WHERE c.id = #{id} AND c.is_deleted = 0
+    </select>
+
+    <!-- 批量更新优惠券状态 -->
+    <update id="batchUpdateStatus">
+        UPDATE mkt_coupon 
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 增加已发放数量 -->
+    <update id="incrementIssuedQuantity">
+        UPDATE mkt_coupon 
+        SET issued_quantity = issued_quantity + #{amount},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 增加已使用数量（同名方法，用于service调用） -->
+    <update id="incrementUsedQuantity">
+        UPDATE mkt_coupon 
+        SET used_quantity = used_quantity + 1,
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 查询C端可领取的优惠券列表 -->
+    <select id="selectClaimableCoupons" resultType="com.fmc.erp.marketing.entity.Coupon">
+        SELECT * FROM mkt_coupon
+        WHERE is_deleted = 0
+        AND status IN ('APPROVED', 'RELEASING')
+        AND (issue_start_time IS NULL OR issue_start_time &lt;= NOW())
+        AND (issue_end_time IS NULL OR issue_end_time &gt;= NOW())
+        AND issued_quantity &lt; total_quantity
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 尝试增加已发放数量（乐观锁） -->
+    <update id="tryIncrementIssuedQuantity">
+        UPDATE mkt_coupon 
+        SET issued_quantity = issued_quantity + 1,
+            updated_at = NOW()
+        WHERE id = #{id}
+        AND is_deleted = 0
+        AND issued_quantity &lt; total_quantity
+    </update>
+
+</mapper>

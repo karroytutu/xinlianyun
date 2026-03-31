@@ -1,5 +1,49 @@
 # 网关不需要数据库，只需要Sentinel等特有配置
 spring:
   cloud:
+    gateway:
+      routes:
+        # ========== C端路由（微信小程序商城） ==========
+
+        # C端认证服务（/app/auth/** -> system-svc）
+        - id: app-system
+          uri: lb://system-svc
+          predicates:
+            - Path=/app/auth/**
+          filters:
+            - RewritePath=/app/(?<segment>.*), /app/$\{segment}
+
+        # C端商品服务（/app/categories/**, /app/products/**, /app/banners/** -> basics-svc）
+        - id: app-basics
+          uri: lb://basics-svc
+          predicates:
+            - Path=/app/categories/**,/app/products/**,/app/banners/**
+          filters:
+            - RewritePath=/app/(?<segment>.*), /app/$\{segment}
+
+        # C端客户服务（/app/customer/** -> crm-svc）
+        - id: app-crm
+          uri: lb://crm-svc
+          predicates:
+            - Path=/app/customer/**
+          filters:
+            - RewritePath=/app/(?<segment>.*), /app/$\{segment}
+
+        # C端订单服务（/app/orders/** -> order-svc）
+        - id: app-order
+          uri: lb://order-svc
+          predicates:
+            - Path=/app/orders/**
+          filters:
+            - RewritePath=/app/(?<segment>.*), /app/$\{segment}
+
+        # C端营销服务（/app/promotions/**, /app/coupons/** -> marketing-svc）
+        - id: app-marketing
+          uri: lb://marketing-svc
+          predicates:
+            - Path=/app/promotions/**,/app/coupons/**
+          filters:
+            - RewritePath=/app/(?<segment>.*), /app/$\{segment}
+
     sentinel:
       eager: true

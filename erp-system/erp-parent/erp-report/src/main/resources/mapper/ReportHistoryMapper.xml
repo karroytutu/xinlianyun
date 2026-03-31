@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.report.mapper.ReportHistoryMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.report.entity.ReportHistoryEntity">
+        <id column="id" property="id"/>
+        <result column="template_id" property="templateId"/>
+        <result column="report_date" property="reportDate"/>
+        <result column="report_period" property="reportPeriod"/>
+        <result column="summary_data" property="summaryData"/>
+        <result column="detail_data" property="detailData"/>
+        <result column="generate_time" property="generateTime"/>
+        <result column="data_version" property="dataVersion"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <!-- 根据模板ID和报表日期查询历史数据 -->
+    <select id="selectByTemplateAndDate" resultMap="BaseResultMap">
+        SELECT
+            id, template_id, report_date, report_period,
+            summary_data, detail_data, generate_time, data_version, created_at
+        FROM rpt_report_history
+        WHERE template_id = #{templateId}
+          AND report_date = #{reportDate}
+    </select>
+
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.wms.mapper.WmsInboundItemMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.wms.entity.WmsInboundItemEntity">
+        <id column="id" property="id"/>
+        <result column="inbound_id" property="inboundId"/>
+        <result column="inbound_no" property="inboundNo"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="unit" property="unit"/>
+        <result column="batch_no" property="batchNo"/>
+        <result column="production_date" property="productionDate"/>
+        <result column="expiry_date" property="expiryDate"/>
+        <result column="expect_qty" property="expectQty"/>
+        <result column="received_qty" property="receivedQty"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="amount" property="amount"/>
+        <result column="location_code" property="locationCode"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, inbound_id, inbound_no, sku_id, sku_code, sku_name, unit, batch_no,
+        production_date, expiry_date, expect_qty, received_qty, unit_price, amount,
+        location_code, remark, created_at, created_by, updated_at, updated_by,
+        is_deleted, version
+    </sql>
+
+    <!-- 根据入库单ID查询明细列表 -->
+    <select id="selectByInboundId" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM wms_inbound_item
+        WHERE inbound_id = #{inboundId}
+          AND is_deleted = 0
+        ORDER BY id ASC
+    </select>
+
+</mapper>

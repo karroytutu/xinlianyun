@@ -1,0 +1,8 @@
+{
+  "name": "erp-miniapp",
+  "version": "1.0.0",
+  "description": "ERP系统微信小程序商城",
+  "dependencies": {
+    "@vant/weapp": "^1.11.7"
+  }
+}

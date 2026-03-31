@@ -1,0 +1,127 @@
+<view class="page-container home-page">
+  <!-- 顶部搜索栏 -->
+  <view class="search-bar" bindtap="handleSearchTap">
+    <view class="search-input-mock">
+      <van-icon name="search" size="32rpx" color="#999" />
+      <text class="search-placeholder">搜索商品</text>
+    </view>
+  </view>
+
+  <!-- 轮播图 Banner -->
+  <view class="banner-wrap" wx:if="{{banners.length > 0}}">
+    <swiper
+      class="banner-swiper"
+      autoplay
+      interval="4000"
+      circular
+      indicator-dots
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#ffffff"
+    >
+      <swiper-item wx:for="{{banners}}" wx:key="id">
+        <image
+          class="banner-img"
+          src="{{item.imageUrl}}"
+          mode="aspectFill"
+          lazy-load
+          bindtap="handleBannerTap"
+          data-item="{{item}}"
+        />
+      </swiper-item>
+    </swiper>
+  </view>
+  <!-- Banner 骨架屏 -->
+  <view class="banner-skeleton" wx:elif="{{loading}}"></view>
+
+  <!-- 商品分类入口 -->
+  <view class="section-block categories-section" wx:if="{{categories.length > 0}}">
+    <scroll-view scroll-x class="category-scroll">
+      <view class="category-list">
+        <view
+          class="category-item"
+          wx:for="{{categories}}"
+          wx:key="id"
+          bindtap="handleCategoryTap"
+          data-id="{{item.id}}"
+          data-name="{{item.categoryName}}"
+        >
+          <view class="category-icon-wrap">
+            <image
+              wx:if="{{item.iconUrl}}"
+              class="category-icon"
+              src="{{item.iconUrl}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:else class="category-icon-default">
+              <van-icon name="shop-o" size="44rpx" color="#1890ff" />
+            </view>
+          </view>
+          <text class="category-name text-ellipsis">{{item.categoryName}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 推荐商品 -->
+  <view class="section-block recommend-section">
+    <view class="section-header">
+      <text class="section-title">推荐商品</text>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading-wrap" wx:if="{{loading && products.length === 0}}">
+      <van-loading size="24px" color="#1890ff" />
+    </view>
+
+    <!-- 空状态 -->
+    <van-empty
+      wx:elif="{{!loading && products.length === 0}}"
+      description="暂无推荐商品"
+      image="search"
+    />
+
+    <!-- 商品网格 -->
+    <view class="product-grid" wx:else>
+      <view
+        class="product-card"
+        wx:for="{{products}}"
+        wx:key="productId"
+        bindtap="handleProductTap"
+        data-id="{{item.productId}}"
+      >
+        <view class="product-img-wrap">
+          <image
+            class="product-img"
+            src="{{item.mainImage}}"
+            mode="aspectFill"
+            lazy-load
+          />
+        </view>
+        <view class="product-info">
+          <text class="product-name text-ellipsis">{{item.productName}}</text>
+          <view class="product-footer">
+            <view class="price-tag">
+              <text class="price-unit">¥</text>
+              <text class="price-num">{{item.minPrice}}</text>
+            </view>
+            <view
+              class="add-cart-btn"
+              catchtap="handleAddCart"
+              data-item="{{item}}"
+            >
+              <van-icon name="plus" size="32rpx" color="#fff" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部加载提示 -->
+  <view class="load-more-tip" wx:if="{{products.length > 0}}">
+    <text class="text-secondary">— 已加载全部推荐 —</text>
+  </view>
+
+  <van-toast id="van-toast" />
+</view>

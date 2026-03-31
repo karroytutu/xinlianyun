@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.wms.mapper.WmsInventoryReserveMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.wms.entity.WmsInventoryReserveEntity">
+        <id column="id" property="id"/>
+        <result column="reserve_no" property="reserveNo"/>
+        <result column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="warehouse_name" property="warehouseName"/>
+        <result column="reserve_type" property="reserveType"/>
+        <result column="status" property="status"/>
+        <result column="total_qty" property="totalQty"/>
+        <result column="deducted_qty" property="deductedQty"/>
+        <result column="released_qty" property="releasedQty"/>
+        <result column="expire_at" property="expireAt"/>
+        <result column="reserved_at" property="reservedAt"/>
+        <result column="deducted_at" property="deductedAt"/>
+        <result column="released_at" property="releasedAt"/>
+        <result column="release_reason" property="releaseReason"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, reserve_no, order_id, order_no, warehouse_id, warehouse_name,
+        reserve_type, status, total_qty, deducted_qty, released_qty,
+        expire_at, reserved_at, deducted_at, released_at, release_reason,
+        remark, created_at, created_by, updated_at, updated_by, is_deleted, version
+    </sql>
+
+    <!-- 根据订单ID查询库存预留记录 -->
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT
+            <include refid="Base_Column_List"/>
+        FROM wms_inventory_reserve
+        WHERE order_id = #{orderId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+</mapper>

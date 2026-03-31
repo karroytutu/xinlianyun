@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
-import type { AuthState, LoginParams, LoginResult, UserInfo } from '@/types/auth';
+import type { AuthState, LoginParams, LoginResult, UserInfo, MenuTreeNode } from '@/types/auth';
 import { setToken, removeToken, setUserInfo, removeUserInfo, getToken, getUserInfo } from '@/utils/storage';
-import { post } from '@/api/http';
+import { post, get } from '@/api/http';
 
 // 初始状态
 const initialState: AuthState = {
@@ -9,6 +9,7 @@ const initialState: AuthState = {
   userInfo: getUserInfo<UserInfo>(),
   isAuthenticated: !!getToken(),
   loading: false,
+  menus: [],
 };
 
 // 异步登录action
@@ -44,6 +45,19 @@ export const fetchUserInfo = createAsyncThunk(
   }
 );
 
+// 异步获取用户菜单
+export const fetchUserMenus = createAsyncThunk(
+  'auth/fetchUserMenus',
+  async (_, { rejectWithValue }) => {
+    try {
+      const menus = await get<MenuTreeNode[]>('/system/menus/user-menus');
+      return menus;
+    } catch (error: any) {
+      return rejectWithValue(error.message || '获取菜单数据失败');
+    }
+  }
+);
+
 // authSlice
 const authSlice = createSlice({
   name: 'auth',
@@ -54,6 +68,7 @@ const authSlice = createSlice({
       state.token = null;
       state.userInfo = null;
       state.isAuthenticated = false;
+      state.menus = [];
       removeToken();
       removeUserInfo();
     },
@@ -84,6 +99,8 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.userInfo = action.payload.userInfo;
         state.isAuthenticated = true;
+        // 登录成功后自动获取菜单数据
+        // 注意：实际菜单获取由组件层触发，这里仅设置认证状态
       })
       .addCase(login.rejected, (state) => {
         state.loading = false;
@@ -97,8 +114,16 @@ const authSlice = createSlice({
         state.token = null;
         state.userInfo = null;
         state.isAuthenticated = false;
+        state.menus = [];
         removeToken();
         removeUserInfo();
+      })
+      // 获取用户菜单
+      .addCase(fetchUserMenus.fulfilled, (state, action) => {
+        state.menus = action.payload;
+      })
+      .addCase(fetchUserMenus.rejected, (state) => {
+        state.menus = [];
       });
   },
 });
@@ -108,6 +133,3 @@ export const { logout, updateUserInfo, initAuth } = authSlice.actions;
 
 // 导出reducer
 export default authSlice.reducer;
-
-// 导入get方法用于fetchUserInfo
-import { get } from '@/api/http';

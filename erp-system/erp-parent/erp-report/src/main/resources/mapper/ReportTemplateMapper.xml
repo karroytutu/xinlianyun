@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fmc.erp.report.mapper.ReportTemplateMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.fmc.erp.report.entity.ReportTemplateEntity">
+        <id column="id" property="id"/>
+        <result column="template_code" property="templateCode"/>
+        <result column="template_name" property="templateName"/>
+        <result column="report_type" property="reportType"/>
+        <result column="report_category" property="reportCategory"/>
+        <result column="description" property="description"/>
+        <result column="data_source" property="dataSource"/>
+        <result column="cache_strategy" property="cacheStrategy"/>
+        <result column="cache_expire_minutes" property="cacheExpireMinutes"/>
+        <result column="schedule_cron" property="scheduleCron"/>
+        <result column="is_active" property="isActive"/>
+        <result column="remark" property="remark"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 根据模板编码查询模板 -->
+    <select id="selectByCode" resultMap="BaseResultMap">
+        SELECT
+            id, template_code, template_name, report_type, report_category,
+            description, data_source, cache_strategy, cache_expire_minutes,
+            schedule_cron, is_active, remark,
+            created_at, created_by, updated_at, updated_by, is_deleted, version
+        FROM rpt_report_template
+        WHERE template_code = #{templateCode}
+          AND is_deleted = 0
+    </select>
+
+</mapper>

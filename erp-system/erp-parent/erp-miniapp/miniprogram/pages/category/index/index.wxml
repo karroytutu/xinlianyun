@@ -1,0 +1,95 @@
+<view class="category-page">
+  <!-- 左侧分类导航 -->
+  <scroll-view
+    class="left-nav"
+    scroll-y
+    scroll-into-view="{{activeNavId}}"
+  >
+    <view
+      id="nav-{{item.id}}"
+      class="nav-item {{activeCategory && activeCategory.id === item.id ? 'nav-item--active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="id"
+      bindtap="handleCategoryTap"
+      data-item="{{item}}"
+    >
+      <text class="nav-item-text">{{item.categoryName}}</text>
+      <view class="nav-item-indicator" wx:if="{{activeCategory && activeCategory.id === item.id}}"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 右侧商品列表 -->
+  <scroll-view
+    class="right-content"
+    scroll-y
+    bindscrolltolower="handleLoadMore"
+    refresher-enabled
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="handleRefresh"
+  >
+    <!-- 分类标题 -->
+    <view class="category-header" wx:if="{{activeCategory}}">
+      <text class="category-header-title">{{activeCategory.categoryName}}</text>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading-wrap" wx:if="{{productLoading && products.length === 0}}">
+      <van-loading size="24px" color="#1890ff" />
+    </view>
+
+    <!-- 空状态 -->
+    <van-empty
+      wx:elif="{{!productLoading && products.length === 0}}"
+      description="该分类暂无商品"
+      image="search"
+    />
+
+    <!-- 商品列表 -->
+    <view class="product-list" wx:else>
+      <view
+        class="product-item"
+        wx:for="{{products}}"
+        wx:key="productId"
+        bindtap="handleProductTap"
+        data-id="{{item.productId}}"
+      >
+        <view class="product-item-img-wrap">
+          <image
+            class="product-item-img"
+            src="{{item.mainImage}}"
+            mode="aspectFill"
+            lazy-load
+          />
+        </view>
+        <view class="product-item-info">
+          <text class="product-item-name">{{item.productName}}</text>
+          <text class="product-item-category text-secondary">{{item.categoryName}}</text>
+          <view class="product-item-footer">
+            <view class="price-tag">
+              <text class="price-unit">¥</text>
+              <text class="price-num">{{item.minPrice}}</text>
+            </view>
+            <view
+              class="add-cart-btn"
+              catchtap="handleAddCart"
+              data-item="{{item}}"
+            >
+              <van-icon name="cart-o" size="36rpx" color="#fff" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多提示 -->
+    <view class="load-more-wrap" wx:if="{{products.length > 0}}">
+      <view class="loading-wrap" wx:if="{{productLoading}}">
+        <van-loading size="20px" color="#1890ff" />
+        <text class="load-more-text">加载中...</text>
+      </view>
+      <text class="load-more-text text-secondary" wx:elif="{{noMore}}">— 已加载全部 —</text>
+    </view>
+  </scroll-view>
+
+  <van-toast id="van-toast" />
+</view>
